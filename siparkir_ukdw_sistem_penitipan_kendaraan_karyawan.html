@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIPARKIR UKDW — Sistem Penitipan Kendaraan Karyawan UKDW</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            ukdw: {
+              navy: '#0F2544',
+              blue: '#1B3B6F',
+              light: '#EBF2FA',
+              amber: '#F59E0B',
+              gold: '#D97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Utilitas tampilan cetak laporan rekapitulasi */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .print-only-card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+
+    /* Animasi halus palang parkir */
+    .gate-arm {
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.25s ease;
+      transform-origin: left center;
+    }
+    .gate-open {
+      transform: rotate(-68deg);
+    }
+  </style>
+</head>
+<body class="bg-[#F1F5F9] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- TOP BAR NAVIGASI UTAMA & INDIKATOR VERCEL READY                       -->
+  <!-- ===================================================================== -->
+  <header class="no-print bg-ukdw-navy text-white border-b border-white/10 sticky top-0 z-40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Identitas Brand & Indikator Vercel -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-ukdw-amber text-ukdw-navy flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="car-front" class="w-5 h-5 stroke-[2.3]"></i>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-extrabold tracking-tight text-sm sm:text-base">SIPARKIR UKDW</span>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-300/30">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              Vercel Ready &bull; Static SPA
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden sm:block">Sistem Penitipan Kendaraan Karyawan &bull; Universitas Kristen Duta Wacana</p>
+        </div>
+      </div>
+
+      <!-- Navigasi Peran / Halaman -->
+      <nav class="flex flex-wrap items-center gap-1.5 bg-white/5 p-1 rounded-xl border border-white/10">
+        <button onclick="switchPage('login')" id="nav-btn-login"
+          class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>Login</span>
+        </button>
+        <button onclick="switchPage('karyawan')" id="nav-btn-karyawan"
+          class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span>Portal Karyawan</span>
+        </button>
+        <button onclick="switchPage('security')" id="nav-btn-security"
+          class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>Panel Security</span>
+        </button>
+        <button onclick="switchPage('sistem')" id="nav-btn-sistem"
+          class="top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition">
+          <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+          <span>Log Sistem</span>
+        </button>
+      </nav>
+
+      <!-- Sesi Aktif & Reset Data Demo -->
+      <div class="flex items-center gap-2">
+        <div id="session-badge" class="hidden md:flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl text-xs border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="session-label" class="font-semibold text-slate-100">Tamu</span>
+        </div>
+        <button onclick="resetDemoStorage()" title="Reset data localStorage ke awal"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white/10 hover:bg-rose-500/80 text-slate-200 hover:text-white border border-white/15 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Reset Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+
+  <!-- ===================================================================== -->
+  <!-- BANNER NOTIFIKASI AKTIF (MENAMPILKAN NOTIFIKASI SISTEM / SECURITY)    -->
+  <!-- ===================================================================== -->
+  <div id="active-alert-banner" class="no-print max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 hidden">
+    <div id="alert-box" class="rounded-2xl p-3.5 sm:p-4 border flex items-start justify-between gap-3 shadow-xs">
+      <div class="flex items-start gap-3">
+        <div id="alert-icon-wrap" class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5">
+          <i id="alert-icon" data-lucide="bell-ring" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <p id="alert-title" class="text-xs sm:text-sm font-bold"></p>
+          <p id="alert-msg" class="text-xs mt-0.5 opacity-90 leading-relaxed"></p>
+        </div>
+      </div>
+      <button onclick="dismissAlert()" class="p-1.5 rounded-lg hover:bg-black/5 transition shrink-0" aria-label="Tutup notifikasi">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ===================================================================== -->
+  <!-- KONTEN UTAMA APLIKASI                                                  -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- 1. HALAMAN LOGIN TERPADU (KARYAWAN & SECURITY KAMPUS)            -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="page-login" class="app-page">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <!-- Panel Kiri: Informasi Kampus, Alur Activity Diagram & Kapasitas -->
+        <div class="lg:col-span-7 bg-gradient-to-br from-ukdw-navy via-[#132F57] to-ukdw-blue text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-lg relative overflow-hidden">
+          <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-ukdw-amber/10 blur-2xl pointer-events-none"></div>
+          <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-sky-400/10 blur-2xl pointer-events-none"></div>
+
+          <div class="relative z-10 space-y-5">
+            <div class="inline-flex items-center gap-2 bg-white/10 border border-white/15 px-3 py-1.5 rounded-full text-xs font-semibold text-amber-300">
+              <i data-lucide="building-2" class="w-3.5 h-3.5"></i>
+              <span>Universitas Kristen Duta Wacana &bull; Jl. Dr. Wahidin Sudirohusodo No. 5-25</span>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+              Sistem Penitipan Kendaraan Karyawan Terintegrasi
+            </h1>
+            <p class="text-sm text-slate-200 max-w-2xl leading-relaxed">
+              Mengelola pengajuan penitipan kendaraan online, validasi data otomatis oleh sistem, pemeriksaan dokumen & persetujuan Security Kampus, akses masuk/keluar palang parkir, serta laporan rekapitulasi secara persisten di browser (<code class="text-amber-300">localStorage</code>).
+            </p>
+
+            <!-- Ringkasan 4 Tahap Alur Activity Diagram -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">01. Pengajuan & Validasi</span>
+                <p class="text-xs text-slate-100 mt-1 leading-relaxed">Karyawan mengisi form online; sistem memvalidasi data dan memberi notifikasi jika perlu perbaikan.</p>
+              </div>
+              <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">02. Persetujuan Security</span>
+                <p class="text-xs text-slate-100 mt-1 leading-relaxed">Security memeriksa kendaraan & dokumen STNK, menyetujui/menolak, lalu e-Ticket izin diterbitkan.</p>
+              </div>
+              <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">03. Masuk & Aktivasi Akses</span>
+                <p class="text-xs text-slate-100 mt-1 leading-relaxed">Kendaraan dibawa ke area parkir, akses diverifikasi sistem, dan Security mencatat masuk & buka palang.</p>
+              </div>
+              <div class="bg-white/10 border border-white/10 rounded-2xl p-3.5">
+                <span class="text-[11px] font-extrabold text-amber-300 uppercase tracking-wider">04. Pengambilan & Rekap</span>
+                <p class="text-xs text-slate-100 mt-1 leading-relaxed">Pengajuan pengambilan diverifikasi, dicatat keluar + buka palang, notifikasi dikirim, lalu direkap.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kapasitas Area Parkir Kampus -->
+          <div class="relative z-10 mt-6 pt-5 border-t border-white/15 grid grid-cols-2 gap-3">
+            <div class="bg-ukdw-navy/60 rounded-2xl p-3.5 border border-white/10">
+              <div class="flex items-center justify-between text-xs text-slate-300">
+                <span>Basement Gedung Agape</span>
+                <span class="text-emerald-300 font-bold">Aktif</span>
+              </div>
+              <p class="text-lg font-extrabold text-white mt-1">
+                <span id="login-parked-count">0</span> <span class="text-xs font-normal text-slate-300">unit sedang parkir</span>
+              </p>
+            </div>
+            <div class="bg-ukdw-navy/60 rounded-2xl p-3.5 border border-white/10">
+              <div class="flex items-center justify-between text-xs text-slate-300">
+                <span>Penyimpanan Data</span>
+                <span class="text-amber-300 font-bold">localStorage</span>
+              </div>
+              <p class="text-xs text-slate-200 mt-1.5 leading-snug">
+                Semua aksi antar-tab & peran otomatis tersimpan di perangkat ini.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel Kanan: Form Login Terpadu (Karyawan & Security) -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="mb-5">
+              <span class="text-xs font-bold uppercase tracking-wider text-ukdw-blue">Autentikasi Sistem</span>
+              <h2 class="text-2xl font-extrabold text-ukdw-navy mt-1">Masuk ke SIPARKIR</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-1">Pilih peran Anda sebagai Karyawan UKDW atau Petugas Security Kampus.</p>
+            </div>
+
+            <!-- Tab Switcher Login Karyawan vs Login Security -->
+            <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-slate-100 rounded-2xl border border-slate-200 mb-6">
+              <button type="button" onclick="switchLoginTab('karyawan')" id="login-tab-karyawan"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+                <i data-lucide="briefcase" class="w-4 h-4"></i>
+                <span>Login Karyawan</span>
+              </button>
+              <button type="button" onclick="switchLoginTab('security')" id="login-tab-security"
+                class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                <span>Login Security</span>
+              </button>
+            </div>
+
+            <!-- Form Login Karyawan -->
+            <form id="form-login-karyawan" onsubmit="handleLoginKaryawan(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">NIK / Email SSO UKDW</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i data-lucide="mail" class="w-4 h-4"></i>
+                  </span>
+                  <input id="login-k-email" type="text" required placeholder="nama@staff.ukdw.ac.id atau NIK"
+                    class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Kata Sandi</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                  </span>
+                  <input id="login-k-pass" type="password" required placeholder="Masukkan kata sandi"
+                    class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button type="button" onclick="fillDemoKaryawan()"
+                  class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold bg-ukdw-light hover:bg-blue-100 text-ukdw-navy border border-blue-200 transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-ukdw-blue"></i>
+                  <span>Isi Akun Demo Karyawan</span>
+                </button>
+                <button type="submit"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-ukdw-navy hover:bg-ukdw-blue text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                  <span>Masuk Karyawan</span>
+                  <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </form>
+
+            <!-- Form Login Security Kampus -->
+            <form id="form-login-security" onsubmit="handleLoginSecurity(event)" class="hidden space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">ID Petugas Security</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i data-lucide="badge-check" class="w-4 h-4"></i>
+                  </span>
+                  <input id="login-s-id" type="text" required placeholder="Contoh: SEC-UKDW-01"
+                    class="w-full pl-10 pr-3.5 py-2.5 text-sm font-semibold uppercase border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-amber" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Pos Gerbang Penugasan</label>
+                <select id="login-s-pos"
+                  class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-ukdw-amber">
+                  <option value="Pos Gerbang Utama Wahidin">Pos Gerbang Utama Wahidin</option>
+                  <option value="Pos Basement Gedung Agape">Pos Basement Gedung Agape</option>
+                  <option value="Pos Sisi Timur Kampus">Pos Sisi Timur Kampus</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">PIN Pos Keamanan</label>
+                <div class="relative">
+                  <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i data-lucide="key" class="w-4 h-4"></i>
+                  </span>
+                  <input id="login-s-pin" type="password" required placeholder="Masukkan PIN pos (misal: 202601)"
+                    class="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-amber" />
+                </div>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <button type="button" onclick="fillDemoSecurity()"
+                  class="flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-4 h-4 text-ukdw-gold"></i>
+                  <span>Isi Akun Demo Security</span>
+                </button>
+                <button type="submit"
+                  class="flex-1 py-2.5 px-4 rounded-xl text-xs sm:text-sm font-extrabold bg-ukdw-amber hover:bg-amber-500 text-ukdw-navy shadow-sm transition flex items-center justify-center gap-1.5">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i>
+                  <span>Masuk Security</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Akses cepat tanpa login:</span>
+            <div class="flex gap-3 font-semibold">
+              <button type="button" onclick="switchPage('karyawan')" class="text-ukdw-blue hover:underline">Portal Karyawan</button>
+              <button type="button" onclick="switchPage('security')" class="text-ukdw-navy hover:underline">Panel Security</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- 2. PORTAL KARYAWAN                                                -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="page-karyawan" class="app-page hidden space-y-6">
+      <!-- Header Portal Karyawan -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ukdw-navy text-ukdw-amber font-extrabold text-base flex items-center justify-center shrink-0">
+            <span id="k-avatar-initials">BS</span>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 id="k-display-name" class="text-lg sm:text-xl font-extrabold text-ukdw-navy">Budi Santoso, S.Kom.</h2>
+              <span id="k-display-id" class="text-xs font-semibold bg-ukdw-light text-ukdw-blue px-2.5 py-0.5 rounded-full">NIK 19900514</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ajukan penitipan kendaraan online, pantau status validasi & persetujuan Security, serta kelola e-Ticket parkir.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="switchPage('security')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 transition flex items-center gap-1.5">
+            <i data-lucide="shield-check" class="w-4 h-4 text-ukdw-gold"></i>
+            <span>Buka Panel Security</span>
+          </button>
+          <button onclick="logoutToLogin('karyawan')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid Utama Portal Karyawan: Kiri Form Pengajuan, Kanan Status & E-Ticket -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri (5 Kolom): Formulir Penitipan Kendaraan Online -->
+        <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-ukdw-blue">Langkah 1 &bull; Sistem Validasi</span>
+              <h3 class="text-base sm:text-lg font-extrabold text-ukdw-navy mt-0.5">Formulir Penitipan Kendaraan</h3>
+            </div>
+            <i data-lucide="file-plus-2" class="w-5 h-5 text-ukdw-blue"></i>
+          </div>
+
+          <!-- Kotak Umpan Balik Validasi Otomatis Sistem (Jika Tidak Valid) -->
+          <div id="k-validation-feedback" class="hidden mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-1">
+            <p class="font-extrabold flex items-center gap-1.5 text-rose-700">
+              <i data-lucide="alert-circle" class="w-4 h-4"></i>
+              <span>Validasi Sistem Gagal — Perlu Perbaikan</span>
+            </p>
+            <ul id="k-validation-reasons" class="list-disc pl-5 space-y-0.5 text-rose-800"></ul>
+          </div>
+
+          <form id="form-penitipan" onsubmit="handleSubmitPermohonan(event)" novalidate class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Karyawan</label>
+              <input id="inp-nama" type="text" value="Budi Santoso, S.Kom."
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Kendaraan</label>
+                <select id="inp-jenis"
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-ukdw-blue">
+                  <option value="Motor">Sepeda Motor</option>
+                  <option value="Mobil">Mobil Roda Empat</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Plat Nomor (Contoh: AB 4829 UH)</label>
+                <input id="inp-plat" type="text" placeholder="AB 1234 XY"
+                  class="w-full px-3.5 py-2 text-sm font-bold uppercase border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Merk & Tipe Kendaraan</label>
+              <input id="inp-merk" type="text" placeholder="Contoh: Honda Vario 160 Hitam / Toyota Avanza"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tanggal Penitipan</label>
+                <input id="inp-tanggal" type="date"
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Jam Penitipan</label>
+                <input id="inp-jam" type="time" value="08:00"
+                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Area Parkir Tujuan</label>
+              <select id="inp-area"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-ukdw-blue">
+                <option value="Basement Gedung Agape">Basement Gedung Agape</option>
+                <option value="Parkir Timur Wahidin">Parkir Timur Wahidin</option>
+                <option value="Area Parkir Barat Kampus">Area Parkir Barat Kampus</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor / Catatan Dokumen STNK</label>
+              <input id="inp-stnk" type="text" placeholder="Contoh: STNK Aktif s/d 2028 - An. Budi Santoso"
+                class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-ukdw-blue" />
+              <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+                <span>Tips uji penolakan validasi: kosongkan plat/STNK atau ketik <code class="text-rose-600 font-semibold">INVALID</code></span>
+                <button type="button" onclick="fillSampleValidForm()" class="text-ukdw-blue font-bold hover:underline">
+                  Isi Contoh Valid
+                </button>
+              </div>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3 px-4 bg-ukdw-navy hover:bg-ukdw-blue text-white font-bold text-sm rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span>Kirim & Validasi Permohonan</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Kolom Kanan (7 Kolom): Daftar Permohonan Aktif, Bukti Izin (E-Ticket) & Riwayat -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-ukdw-gold">Status & Bukti Izin</span>
+                <h3 class="text-base sm:text-lg font-extrabold text-ukdw-navy mt-0.5">Permohonan & E-Ticket Penitipan</h3>
+              </div>
+              <span id="k-submission-count" class="text-xs font-bold bg-slate-100 text-slate-700 px-3 py-1 rounded-full">0 Permohonan</span>
+            </div>
+
+            <div id="karyawan-submissions-list" class="space-y-4">
+              <!-- Diisi dinamis via JavaScript -->
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- 3. PANEL SECURITY KAMPUS                                          -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="page-security" class="app-page hidden space-y-6">
+      <!-- Header Panel Security -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-ukdw-amber text-ukdw-navy flex items-center justify-center shrink-0">
+            <i data-lucide="shield-check" class="w-6 h-6 stroke-[2.3]"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-lg sm:text-xl font-extrabold text-ukdw-navy">Panel Security Kampus UKDW</h2>
+              <span id="s-pos-badge" class="text-xs font-bold bg-amber-100 text-amber-950 px-2.5 py-0.5 rounded-full">SEC-UKDW-01 &bull; Pos Gerbang Utama Wahidin</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Periksa permohonan lolos validasi sistem, setujui/tolak izin, catat masuk/keluar & buka palang parkir, serta cetak rekapitulasi.</p>
+          </div>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-2">
+          <button onclick="window.print()"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ukdw-navy hover:bg-ukdw-blue text-white transition flex items-center gap-1.5">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Cetak Laporan</span>
+          </button>
+          <button onclick="logoutToLogin('security')"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 transition flex items-center gap-1.5">
+            <i data-lucide="log-out" class="w-4 h-4"></i>
+            <span>Keluar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Kartu Rekapitulasi Angka Utama (5 Metrik) -->
+      <div class="print-only-card grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">Total Permohonan</span>
+          <p id="stat-total" class="text-2xl font-extrabold text-ukdw-navy mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">Disetujui</span>
+          <p id="stat-approved" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">Ditolak</span>
+          <p id="stat-rejected" class="text-2xl font-extrabold text-rose-600 mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200">
+          <span class="text-[11px] font-semibold text-slate-500">Sedang Parkir</span>
+          <p id="stat-parked" class="text-2xl font-extrabold text-ukdw-blue mt-1">0</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 col-span-2 sm:col-span-1">
+          <span class="text-[11px] font-semibold text-slate-500">Sudah Keluar</span>
+          <p id="stat-exited" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Simulator Visual Palang Parkir Kampus -->
+      <div class="no-print bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ukdw-blue">Kontrol Gerbang Fisik</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-ukdw-navy mt-0.5">Simulator Palang Parkir Masuk & Keluar</h3>
+          </div>
+          <span id="gate-status-pill" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700">
+            Palang Tertutup (Standby)
+          </span>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-5">
+          <!-- Ilustrasi Tiang & Palang -->
+          <div class="flex items-end gap-3 h-20 select-none">
+            <div class="w-4 h-16 bg-ukdw-amber rounded-t-md border border-amber-300 flex flex-col justify-around items-center py-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-ukdw-navy"></span>
+              <span class="w-1.5 h-1.5 rounded-full bg-ukdw-navy"></span>
+            </div>
+            <div class="mb-12">
+              <div id="visual-gate-arm" class="gate-arm w-32 sm:w-40 h-2.5 bg-rose-500 rounded-full shadow-md"></div>
+            </div>
+          </div>
+
+          <div class="text-center sm:text-left flex-1">
+            <p id="gate-last-action" class="text-xs sm:text-sm font-bold text-amber-300">Menunggu aksi pencatatan masuk / keluar kendaraan.</p>
+            <p class="text-[11px] text-slate-300 mt-0.5">Palang otomatis terbuka saat Security mencatat kendaraan masuk atau memverifikasi kendaraan keluar.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Antrean Pemeriksaan & Operasional Kendaraan Security -->
+      <div class="no-print bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ukdw-gold">Antrean & Operasional</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-ukdw-navy mt-0.5">Pemeriksaan Dokumen, Masuk/Keluar & Pengambilan</h3>
+          </div>
+          <span class="text-xs text-slate-500">Hanya permohonan <strong>Lolos Validasi Sistem</strong> yang masuk ke antrean Security</span>
+        </div>
+
+        <div id="security-queue-list" class="space-y-4">
+          <!-- Diisi dinamis via JavaScript -->
+        </div>
+      </div>
+
+      <!-- Tabel Laporan Rekapitulasi Kendaraan -->
+      <div class="print-only-card bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-ukdw-blue">Rekapitulasi Resmi</span>
+            <h3 class="text-base sm:text-lg font-extrabold text-ukdw-navy mt-0.5">Tabel Riwayat & Rekapitulasi Penitipan Kendaraan</h3>
+          </div>
+          <button onclick="exportSummaryCSV()"
+            class="no-print px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition flex items-center gap-1.5">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Unduh CSV Rekap</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 bg-slate-50 text-slate-600 text-xs uppercase tracking-wider">
+                <th class="py-3 px-3 font-bold">Kode Izin</th>
+                <th class="py-3 px-3 font-bold">Karyawan</th>
+                <th class="py-3 px-3 font-bold">Kendaraan</th>
+                <th class="py-3 px-3 font-bold">Area & Jadwal</th>
+                <th class="py-3 px-3 font-bold">Status Alur</th>
+                <th class="py-3 px-3 font-bold">Waktu Masuk / Keluar</th>
+              </tr>
+            </thead>
+            <tbody id="rekap-table-body" class="divide-y divide-slate-100">
+              <!-- Diisi dinamis via JavaScript -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ----------------------------------------------------------------- -->
+    <!-- 4. PANEL LOG SISTEM (VALIDASI OTOMATIS & NOTIFIKASI)              -->
+    <!-- ----------------------------------------------------------------- -->
+    <section id="page-sistem" class="app-page hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-ukdw-blue text-white flex items-center justify-center shrink-0">
+            <i data-lucide="cpu" class="w-6 h-6 text-amber-300"></i>
+          </div>
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-ukdw-navy">Log Proses Sistem & Notifikasi</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Catatan otomatis validasi kelengkapan/format data, aktivasi akses parkir, dan pengiriman notifikasi ke Karyawan & Security.</p>
+          </div>
+        </div>
+        <button onclick="switchPage('karyawan')"
+          class="px-3.5 py-2 rounded-xl text-xs font-bold bg-ukdw-light hover:bg-blue-100 text-ukdw-navy transition">
+          Kembali ke Portal Karyawan
+        </button>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-2xs">
+        <div id="system-logs-list" class="space-y-3">
+          <!-- Diisi dinamis via JavaScript -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER VERCEL READY                                                   -->
+  <!-- ===================================================================== -->
+  <footer class="no-print bg-white border-t border-slate-200 py-4 px-4 sm:px-6 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>SIPARKIR UKDW &bull; Sistem Penitipan Kendaraan Karyawan Universitas Kristen Duta Wacana</span>
+      <span class="font-medium text-slate-600">Siap deploy statis di Vercel (Root / <code class="text-ukdw-navy">index.html</code>) &bull; Data persisten di <code class="text-ukdw-navy">localStorage</code></span>
+    </div>
+  </footer>
+
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA APLIKASI & PENYIMPANAN PERSISTEN LOCALSTORAGE                  -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'siparkir_ukdw_state_v1';
+
+    // Data awal contoh agar aplikasi langsung bisa diuji coba secara menyeluruh
+    function getDefaultState() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      return {
+        currentPage: 'login',
+        session: {
+          role: 'guest', // 'guest' | 'karyawan' | 'security'
+          name: 'Tamu',
+          identifier: ''
+        },
+        banner: {
+          visible: true,
+          type: 'info', // 'info' | 'success' | 'warning' | 'danger'
+          title: 'Selamat datang di SIPARKIR UKDW (Vercel Ready)',
+          message: 'Silakan masuk sebagai Karyawan atau Security Kampus, atau langsung uji alur pada tab di atas. Seluruh data tersimpan otomatis di localStorage.'
+        },
+        gate: {
+          isOpen: false,
+          lastAction: 'Menunggu aksi pencatatan masuk / keluar kendaraan.'
+        },
+        submissions: [
+          {
+            id: 'UKDW-2026-101',
+            karyawanName: 'Budi Santoso, S.Kom.',
+            jenis: 'Motor',
+            plat: 'AB 4829 UH',
+            merk: 'Honda Vario 160 - Hitam',
+            tanggal: todayStr,
+            jam: '08:15',
+            area: 'Basement Gedung Agape',
+            stnk: 'STNK Aktif s/d 2028 - An. Budi Santoso',
+            validationStatus: 'VALID', // 'VALID' | 'INVALID'
+            validationReason: '',
+            approvalStatus: 'APPROVED', // 'PENDING' | 'APPROVED' | 'REJECTED'
+            rejectionReason: '',
+            accessActive: true,
+            parkingStatus: 'PARKED', // 'NOT_ENTERED' | 'PARKED' | 'PICKUP_REQUESTED' | 'EXITED'
+            entryTime: '08:22 WIB',
+            exitTime: '-'
+          },
+          {
+            id: 'UKDW-2026-102',
+            karyawanName: 'Dr. Clara Wijaya, M.Sc.',
+            jenis: 'Mobil',
+            plat: 'AB 1720 MN',
+            merk: 'Toyota Yaris GR - Putih',
+            tanggal: todayStr,
+            jam: '08:45',
+            area: 'Parkir Timur Wahidin',
+            stnk: 'STNK Aktif s/d 2029 - An. Clara Wijaya',
+            validationStatus: 'VALID',
+            validationReason: '',
+            approvalStatus: 'PENDING',
+            rejectionReason: '',
+            accessActive: false,
+            parkingStatus: 'NOT_ENTERED',
+            entryTime: '-',
+            exitTime: '-'
+          }
+        ],
+        logs: [
+          {
+            id: 'LOG-002',
+            time: '08:45 WIB',
+            code: 'UKDW-2026-102',
+            actor: 'Sistem',
+            status: 'VALID',
+            detail: 'Validasi data permohonan AB 1720 MN berhasil; diteruskan ke antrean Security Kampus.'
+          },
+          {
+            id: 'LOG-001',
+            time: '08:22 WIB',
+            code: 'UKDW-2026-101',
+            actor: 'Sistem & Security',
+            status: 'APPROVED',
+            detail: 'E-Ticket #UKDW-2026-101 disetujui, akses parkir diaktifkan, kendaraan masuk & palang dibuka.'
+          }
+        ]
+      };
+    }
+
+    let appState = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const initial = getDefaultState();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+          return initial;
+        }
+        return JSON.parse(raw);
+      } catch (err) {
+        console.error('Gagal membaca localStorage:', err);
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.error('Gagal menyimpan ke localStorage:', err);
+      }
+    }
+
+    function resetDemoStorage() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {
+        // abaikan jika diblokir
+      }
+      appState = getDefaultState();
+      appState.banner = {
+        visible: true,
+        type: 'success',
+        title: 'Data Demo Direset',
+        message: 'Seluruh data permohonan, status parkir, palang, dan log sistem telah dikembalikan ke kondisi awal.'
+      };
+      saveState();
+      renderAll();
+    }
+
+    // Format waktu saat ini (HH:MM WIB)
+    function getNowWIB() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm} WIB`;
+    }
+
+    function addSystemLog(code, actor, status, detail) {
+      appState.logs.unshift({
+        id: 'LOG-' + Date.now().toString().slice(-5),
+        time: getNowWIB(),
+        code,
+        actor,
+        status,
+        detail
+      });
+      if (appState.logs.length > 40) {
+        appState.logs = appState.logs.slice(0, 40);
+      }
+    }
+
+    function setBanner(type, title, message) {
+      appState.banner = {
+        visible: true,
+        type,
+        title,
+        message
+      };
+    }
+
+    function dismissAlert() {
+      appState.banner.visible = false;
+      saveState();
+      renderBanner();
+    }
+
+    // Navigasi halaman utama
+    function switchPage(page) {
+      appState.currentPage = page;
+      saveState();
+      renderAll();
+    }
+
+    // Tab switcher login
+    function switchLoginTab(role) {
+      const tabK = document.getElementById('login-tab-karyawan');
+      const tabS = document.getElementById('login-tab-security');
+      const formK = document.getElementById('form-login-karyawan');
+      const formS = document.getElementById('form-login-security');
+
+      if (role === 'karyawan') {
+        tabK.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-ukdw-navy text-white shadow-xs transition';
+        tabS.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        formK.classList.remove('hidden');
+        formS.classList.add('hidden');
+      } else {
+        tabS.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-ukdw-amber text-ukdw-navy shadow-xs transition';
+        tabK.className = 'flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+        formS.classList.remove('hidden');
+        formK.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function fillDemoKaryawan() {
+      document.getElementById('login-k-email').value = 'budi.santoso@staff.ukdw.ac.id';
+      document.getElementById('login-k-pass').value = 'ukdw2026demo';
+    }
+
+    function fillDemoSecurity() {
+      document.getElementById('login-s-id').value = 'SEC-UKDW-01';
+      document.getElementById('login-s-pos').value = 'Pos Gerbang Utama Wahidin';
+      document.getElementById('login-s-pin').value = '202601';
+    }
+
+    function handleLoginKaryawan(e) {
+      e.preventDefault();
+      const emailOrNik = document.getElementById('login-k-email').value.trim();
+      const derivedName = emailOrNik.includes('budi')
+        ? 'Budi Santoso, S.Kom.'
+        : (emailOrNik.split('@')[0] || 'Karyawan UKDW').replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+      appState.session = {
+        role: 'karyawan',
+        name: derivedName,
+        identifier: emailOrNik
+      };
+      document.getElementById('inp-nama').value = derivedName;
+      appState.currentPage = 'karyawan';
+      setBanner('success', 'Login Karyawan Berhasil', `Selamat datang, ${derivedName}. Anda dapat mengajukan penitipan atau memantau status e-Ticket.`);
+      saveState();
+      renderAll();
+    }
+
+    function handleLoginSecurity(e) {
+      e.preventDefault();
+      const secId = document.getElementById('login-s-id').value.trim().toUpperCase();
+      const pos = document.getElementById('login-s-pos').value;
+
+      appState.session = {
+        role: 'security',
+        name: `${secId} (${pos})`,
+        identifier: secId
+      };
+      appState.currentPage = 'security';
+      setBanner('info', 'Pos Security Aktif', `Petugas ${secId} bertugas di ${pos}. Siap memeriksa permohonan & mengontrol palang parkir.`);
+      saveState();
+      renderAll();
+    }
+
+    function logoutToLogin(fromRole) {
+      appState.session = { role: 'guest', name: 'Tamu', identifier: '' };
+      appState.currentPage = 'login';
+      saveState();
+      renderAll();
+      if (fromRole === 'security') {
+        switchLoginTab('security');
+      } else {
+        switchLoginTab('karyawan');
+      }
+    }
+
+    function fillSampleValidForm() {
+      const todayStr = new Date().toISOString().split('T')[0];
+      document.getElementById('inp-nama').value = appState.session.role === 'karyawan' ? appState.session.name : 'Budi Santoso, S.Kom.';
+      document.getElementById('inp-jenis').value = 'Motor';
+      document.getElementById('inp-plat').value = 'AB 7391 VK';
+      document.getElementById('inp-merk').value = 'Yamaha NMAX 155 - Biru Doff';
+      document.getElementById('inp-tanggal').value = todayStr;
+      document.getElementById('inp-jam').value = '09:00';
+      document.getElementById('inp-area').value = 'Basement Gedung Agape';
+      document.getElementById('inp-stnk').value = 'STNK Aktif s/d 2027 - Sesuai NIK Karyawan';
+      document.getElementById('k-validation-feedback').classList.add('hidden');
+    }
+
+    // Validasi otomatis data permohonan oleh Sistem
+    function validateSubmissionPayload(payload) {
+      const errors = [];
+      if (!payload.karyawanName || payload.karyawanName.trim().length < 3) {
+        errors.push('Nama karyawan wajib diisi minimal 3 karakter.');
+      }
+      const cleanPlat = payload.plat.trim().toUpperCase();
+      // Format plat nomor sederhana (misal AB 1234 XY atau minimal 5 karakter huruf+angka)
+      if (!cleanPlat || cleanPlat.includes('INVALID') || !/^[A-Z]{1,2}\s?\d{1,4}\s?[A-Z]{0,3}$/.test(cleanPlat)) {
+        errors.push('Format plat nomor tidak valid (gunakan format seperti AB 4829 UH dan bukan kata INVALID).');
+      }
+      if (!payload.merk || payload.merk.trim().length < 3) {
+        errors.push('Merk & tipe kendaraan wajib diisi.');
+      }
+      if (!payload.tanggal) {
+        errors.push('Tanggal penitipan wajib dipilih.');
+      }
+      if (!payload.stnk || payload.stnk.trim().length < 5 || payload.stnk.toUpperCase().includes('INVALID')) {
+        errors.push('Nomor / keterangan dokumen STNK wajib diisi dengan lengkap & valid.');
+      }
+      return errors;
+    }
+
+    function handleSubmitPermohonan(e) {
+      e.preventDefault();
+      const payload = {
+        karyawanName: document.getElementById('inp-nama').value.trim(),
+        jenis: document.getElementById('inp-jenis').value,
+        plat: document.getElementById('inp-plat').value.trim().toUpperCase(),
+        merk: document.getElementById('inp-merk').value.trim(),
+        tanggal: document.getElementById('inp-tanggal').value,
+        jam: document.getElementById('inp-jam').value || '08:00',
+        area: document.getElementById('inp-area').value,
+        stnk: document.getElementById('inp-stnk').value.trim()
+      };
+
+      const errors = validateSubmissionPayload(payload);
+      const feedbackBox = document.getElementById('k-validation-feedback');
+      const reasonsList = document.getElementById('k-validation-reasons');
+
+      if (errors.length > 0) {
+        reasonsList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+        feedbackBox.classList.remove('hidden');
+
+        addSystemLog(
+          'DRAFT-ERR',
+          'Sistem Validasi',
+          'INVALID',
+          `Data permohonan (${payload.plat || 'tanpa plat'}) ditolak oleh validasi otomatis: ${errors.join(' | ')}`
+        );
+        setBanner('danger', 'Permohonan Ditolak Sistem (Perlu Perbaikan)', `Notifikasi perbaikan dikirim ke Karyawan: ${errors[0]}`);
+        saveState();
+        renderAll();
+        return;
+      }
+
+      feedbackBox.classList.add('hidden');
+      const newId = 'UKDW-2026-' + String(Math.floor(103 + Math.random() * 890));
+      const newSub = {
+        id: newId,
+        karyawanName: payload.karyawanName,
+        jenis: payload.jenis,
+        plat: payload.plat,
+        merk: payload.merk,
+        tanggal: payload.tanggal,
+        jam: payload.jam,
+        area: payload.area,
+        stnk: payload.stnk,
+        validationStatus: 'VALID',
+        validationReason: '',
+        approvalStatus: 'PENDING',
+        rejectionReason: '',
+        accessActive: false,
+        parkingStatus: 'NOT_ENTERED',
+        entryTime: '-',
+        exitTime: '-'
+      };
+
+      appState.submissions.unshift(newSub);
+      addSystemLog(
+        newId,
+        'Sistem Validasi',
+        'VALID',
+        `Data & STNK ${payload.plat} dinyatakan VALID. Permohonan diteruskan ke Security Kampus & notifikasi dikirim.`
+      );
+      setBanner('success', 'Data Valid & Terkirim ke Security Kampus', `Permohonan ${newId} (${payload.plat}) lolos validasi sistem dan kini menunggu persetujuan Security Kampus.`);
+      saveState();
+      renderAll();
+    }
+
+    // Security menyetujui permohonan -> sistem membuat bukti izin parkir & kirim notifikasi
+    function securityApproveSubmission(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item) return;
+      item.approvalStatus = 'APPROVED';
+      item.rejectionReason = '';
+      addSystemLog(
+        item.id,
+        'Security Kampus',
+        'APPROVED',
+        `Permohonan ${item.id} (${item.plat}) disetujui Security. Sistem menerbitkan e-Ticket & mengirim notifikasi persetujuan ke Karyawan.`
+      );
+      setBanner('success', `Izin Disetujui (${item.id})`, `Bukti izin penitipan (e-Ticket) untuk ${item.plat} telah diterbitkan dan notifikasi dikirim ke ${item.karyawanName}.`);
+      saveState();
+      renderAll();
+    }
+
+    // Security menolak permohonan beserta alasan
+    function securityRejectSubmission(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item) return;
+      const reasonInput = document.getElementById(`reject-reason-${id}`);
+      const reason = (reasonInput && reasonInput.value.trim()) || 'Dokumen kendaraan tidak sesuai dengan ketentuan area parkir kampus.';
+      item.approvalStatus = 'REJECTED';
+      item.rejectionReason = reason;
+      item.accessActive = false;
+      addSystemLog(
+        item.id,
+        'Security Kampus',
+        'REJECTED',
+        `Permohonan ${item.id} (${item.plat}) ditolak Security. Alasan: "${reason}". Notifikasi penolakan akhir dikirim ke Karyawan.`
+      );
+      setBanner('warning', `Permohonan Ditolak (${item.id})`, `Notifikasi penolakan akhir beserta alasan dikirim ke ${item.karyawanName}.`);
+      saveState();
+      renderAll();
+    }
+
+    // Karyawan membawa kendaraan ke area parkir -> sistem verifikasi & aktifkan izin akses
+    function karyawanBringVehicle(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item || item.approvalStatus !== 'APPROVED') return;
+      item.accessActive = true;
+      addSystemLog(
+        item.id,
+        'Sistem Akses',
+        'ACCESS_ACTIVE',
+        `Kendaraan ${item.plat} dibawa ke ${item.area}. Sistem memverifikasi & mengaktifkan izin akses parkir.`
+      );
+      setBanner('info', `Izin Akses Diaktifkan (${item.plat})`, `Sistem telah memverifikasi & mengaktifkan izin akses untuk ${item.plat} di ${item.area}. Silakan ke pos untuk pencatatan masuk & buka palang.`);
+      saveState();
+      renderAll();
+    }
+
+    // Security mencatat kendaraan masuk & membuka palang parkir
+    function securityRecordEntry(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item || item.approvalStatus !== 'APPROVED') return;
+      item.accessActive = true;
+      item.parkingStatus = 'PARKED';
+      item.entryTime = getNowWIB();
+      appState.gate = {
+        isOpen: true,
+        lastAction: `Palang MASUK DIBUKA untuk ${item.plat} (${item.karyawanName}) pada ${item.entryTime}.`
+      };
+      addSystemLog(
+        item.id,
+        'Security Kampus',
+        'PARKED',
+        `Kendaraan ${item.plat} dicatat MASUK ke ${item.area} (${item.entryTime}) dan palang parkir dibuka.`
+      );
+      setBanner('success', `Kendaraan Masuk & Palang Dibuka (${item.plat})`, `Tercatat masuk di ${item.area} pada ${item.entryTime}.`);
+      saveState();
+      renderAll();
+    }
+
+    // Karyawan mengajukan pengambilan kendaraan melalui aplikasi
+    function karyawanRequestPickup(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item) return;
+      item.parkingStatus = 'PICKUP_REQUESTED';
+      addSystemLog(
+        item.id,
+        'Karyawan',
+        'PICKUP_REQ',
+        `Karyawan ${item.karyawanName} mengajukan pengambilan kendaraan ${item.plat} melalui aplikasi. Menunggu verifikasi & keluar.`
+      );
+      setBanner('info', `Pengajuan Pengambilan Dikirim (${item.plat})`, `Permintaan pengambilan kendaraan ${item.plat} diteruskan ke Sistem & Pos Security Kampus.`);
+      saveState();
+      renderAll();
+    }
+
+    // Security memverifikasi permintaan keluar, mencatat keluar, buka palang, & kirim notifikasi pengambilan berhasil
+    function securityCompleteExit(id) {
+      const item = appState.submissions.find(s => s.id === id);
+      if (!item) return;
+      item.parkingStatus = 'EXITED';
+      item.exitTime = getNowWIB();
+      appState.gate = {
+        isOpen: true,
+        lastAction: `Palang KELUAR DIBUKA untuk ${item.plat} (${item.karyawanName}) pada ${item.exitTime}. Pengambilan selesai.`
+      };
+      addSystemLog(
+        item.id,
+        'Security Kampus',
+        'EXITED',
+        `Pengambilan ${item.plat} terverifikasi, dicatat KELUAR (${item.exitTime}), palang dibuka, & notifikasi pengambilan berhasil dikirim ke Karyawan.`
+      );
+      setBanner('success', `Notifikasi Pengambilan Berhasil (${item.plat})`, `Kendaraan ${item.plat} telah dicatat keluar (${item.exitTime}), palang dibuka, dan notifikasi dikirim ke ${item.karyawanName}.`);
+      saveState();
+      renderAll();
+    }
+
+    // Ekspor laporan rekapitulasi ke CSV
+    function exportSummaryCSV() {
+      const headers = ['Kode Izin', 'Karyawan', 'Jenis', 'Plat Nomor', 'Kendaraan', 'Area', 'Tanggal', 'Jam', 'Status Persetujuan', 'Status Parkir', 'Masuk', 'Keluar'];
+      const rows = appState.submissions.map(s => [
+        s.id,
+        `"${s.karyawanName}"`,
+        s.jenis,
+        `"${s.plat}"`,
+        `"${s.merk}"`,
+        `"${s.area}"`,
+        s.tanggal,
+        s.jam,
+        s.approvalStatus,
+        s.parkingStatus,
+        s.entryTime,
+        s.exitTime
+      ]);
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', 'rekapitulasi-penitipan-kendaraan-ukdw.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // =====================================================================
+    // RENDER TAMPILAN
+    // =====================================================================
+    function renderAll() {
+      // Atur halaman aktif
+      document.querySelectorAll('.app-page').forEach(sec => sec.classList.add('hidden'));
+      const activePageEl = document.getElementById(`page-${appState.currentPage}`);
+      if (activePageEl) activePageEl.classList.remove('hidden');
+
+      // Highlight tombol navigasi atas
+      document.querySelectorAll('.top-nav-btn').forEach(btn => {
+        btn.className = 'top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:bg-white/10 transition';
+      });
+      const activeNavBtn = document.getElementById(`nav-btn-${appState.currentPage}`);
+      if (activeNavBtn) {
+        activeNavBtn.className = 'top-nav-btn flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-ukdw-amber text-ukdw-navy shadow-2xs transition';
+      }
+
+      // Badge sesi
+      const sessionBadge = document.getElementById('session-badge');
+      const sessionLabel = document.getElementById('session-label');
+      if (appState.session.role !== 'guest') {
+        sessionBadge.classList.remove('hidden');
+        sessionBadge.classList.add('flex');
+        sessionLabel.textContent = `${appState.session.role === 'karyawan' ? 'Karyawan' : 'Security'}: ${appState.session.name}`;
+      } else {
+        sessionBadge.classList.add('hidden');
+        sessionBadge.classList.remove('flex');
+      }
+
+      renderBanner();
+      renderLoginMetrics();
+      renderKaryawanSection();
+      renderSecuritySection();
+      renderSystemLogs();
+      lucide.createIcons();
+    }
+
+    function renderBanner() {
+      const wrap = document.getElementById('active-alert-banner');
+      const box = document.getElementById('alert-box');
+      const iconWrap = document.getElementById('alert-icon-wrap');
+      const titleEl = document.getElementById('alert-title');
+      const msgEl = document.getElementById('alert-msg');
+
+      if (!appState.banner || !appState.banner.visible) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      titleEl.textContent = appState.banner.title;
+      msgEl.textContent = appState.banner.message;
+
+      const styles = {
+        info: {
+          box: 'bg-blue-50 border-blue-200 text-ukdw-navy',
+          iconWrap: 'bg-ukdw-blue text-white'
+        },
+        success: {
+          box: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+          iconWrap: 'bg-emerald-600 text-white'
+        },
+        warning: {
+          box: 'bg-amber-50 border-amber-300 text-amber-950',
+          iconWrap: 'bg-ukdw-amber text-ukdw-navy'
+        },
+        danger: {
+          box: 'bg-rose-50 border-rose-200 text-rose-950',
+          iconWrap: 'bg-rose-600 text-white'
+        }
+      };
+      const st = styles[appState.banner.type] || styles.info;
+      box.className = `rounded-2xl p-3.5 sm:p-4 border flex items-start justify-between gap-3 shadow-2xs ${st.box}`;
+      iconWrap.className = `w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${st.iconWrap}`;
+    }
+
+    function renderLoginMetrics() {
+      const parkedCount = appState.submissions.filter(s => s.parkingStatus === 'PARKED' || s.parkingStatus === 'PICKUP_REQUESTED').length;
+      const el = document.getElementById('login-parked-count');
+      if (el) el.textContent = parkedCount;
+    }
+
+    function getStatusBadgeHTML(item) {
+      if (item.approvalStatus === 'REJECTED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Ditolak Security</span>`;
+      }
+      if (item.approvalStatus === 'PENDING') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Menunggu Persetujuan Security</span>`;
+      }
+      if (item.parkingStatus === 'EXITED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-900">Selesai Keluar</span>`;
+      }
+      if (item.parkingStatus === 'PICKUP_REQUESTED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Pengajuan Pengambilan</span>`;
+      }
+      if (item.parkingStatus === 'PARKED') {
+        return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Disetujui &bull; Sedang Parkir</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Disetujui (E-Ticket Aktif)</span>`;
+    }
+
+    function renderKaryawanSection() {
+      const nameVal = appState.session.role === 'karyawan' ? appState.session.name : 'Budi Santoso, S.Kom.';
+      document.getElementById('k-display-name').textContent = nameVal;
+      const initials = nameVal.split(' ').slice(0, 2).map(w => w[0]).join('').toUpperCase() || 'BS';
+      document.getElementById('k-avatar-initials').textContent = initials;
+
+      const listEl = document.getElementById('karyawan-submissions-list');
+      const countEl = document.getElementById('k-submission-count');
+      countEl.textContent = `${appState.submissions.length} Permohonan`;
+
+      if (appState.submissions.length === 0) {
+        listEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-8">Belum ada permohonan penitipan kendaraan. Silakan isi formulir di samping.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.submissions.map(item => {
+        let actionBlock = '';
+
+        if (item.approvalStatus === 'REJECTED') {
+          actionBlock = `
+            <div class="mt-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900">
+              <p class="font-bold text-rose-800">Alasan Penolakan Akhir dari Security Kampus:</p>
+              <p class="mt-0.5">${item.rejectionReason}</p>
+            </div>
+          `;
+        } else if (item.approvalStatus === 'PENDING') {
+          actionBlock = `
+            <div class="mt-3 p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950">
+              Data telah lolos validasi sistem dan sedang diperiksa oleh <strong>Security Kampus</strong>. Bukti izin penitipan akan muncul otomatis setelah disetujui.
+            </div>
+          `;
+        } else if (item.approvalStatus === 'APPROVED') {
+          const exitNotif = item.parkingStatus === 'EXITED'
+            ? `<div class="mt-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">
+                Notifikasi Pengambilan Berhasil: Kendaraan ${item.plat} tercatat keluar pada ${item.exitTime} dan palang parkir telah dibuka.
+               </div>`
+            : '';
+
+          const canBringVehicle = !item.accessActive && item.parkingStatus === 'NOT_ENTERED';
+          const canRequestPickup = item.parkingStatus === 'PARKED';
+
+          actionBlock = `
+            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
+              <!-- Kartu Bukti Izin / E-Ticket -->
+              <div class="sm:col-span-7 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 flex items-center gap-3.5">
+                <div class="w-16 h-16 rounded-xl bg-white border border-slate-200 p-1.5 shrink-0 flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" class="w-full h-full fill-ukdw-navy">
+                    <rect x="6" y="6" width="28" height="28" rx="4"/>
+                    <rect x="12" y="12" width="16" height="16" fill="white"/>
+                    <rect x="16" y="16" width="8" height="8"/>
+                    <rect x="66" y="6" width="28" height="28" rx="4"/>
+                    <rect x="72" y="12" width="16" height="16" fill="white"/>
+                    <rect x="76" y="16" width="8" height="8"/>
+                    <rect x="6" y="66" width="28" height="28" rx="4"/>
+                    <rect x="12" y="72" width="16" height="16" fill="white"/>
+                    <rect x="16" y="76" width="8" height="8"/>
+                    <rect x="44" y="10" width="12" height="12"/>
+                    <rect x="44" y="34" width="12" height="12"/>
+                    <rect x="10" y="44" width="12" height="12"/>
+                    <rect x="66" y="44" width="12" height="12"/>
+                    <rect x="44" y="66" width="12" height="12"/>
+                    <rect x="68" y="68" width="22" height="22" rx="3"/>
+                  </svg>
+                </div>
+                <div class="text-xs space-y-0.5 min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-ukdw-blue block">Bukti Izin Penitipan (E-Ticket)</span>
+                  <p class="font-extrabold text-sm text-ukdw-navy truncate">${item.id}</p>
+                  <p class="text-slate-600 truncate">Akses Sistem: <strong class="${item.accessActive ? 'text-emerald-700' : 'text-amber-700'}">${item.accessActive ? 'Aktif' : 'Menunggu Masuk'}</strong></p>
+                  <p class="text-slate-500 truncate">Area: ${item.area}</p>
+                </div>
+              </div>
+
+              <!-- Tombol Alur Membawa Kendaraan / Mengajukan Pengambilan -->
+              <div class="sm:col-span-5 flex flex-col gap-2">
+                ${canBringVehicle ? `
+                  <button onclick="karyawanBringVehicle('${item.id}')"
+                    class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-ukdw-blue hover:bg-ukdw-navy text-white transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="navigation" class="w-3.5 h-3.5"></i>
+                    <span>Bawa ke Area Parkir</span>
+                  </button>
+                ` : ''}
+
+                ${canRequestPickup ? `
+                  <button onclick="karyawanRequestPickup('${item.id}')"
+                    class="w-full py-2.5 px-3 rounded-xl text-xs font-extrabold bg-ukdw-amber hover:bg-amber-500 text-ukdw-navy shadow-2xs transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="car-front" class="w-4 h-4"></i>
+                    <span>Ajukan Pengambilan</span>
+                  </button>
+                ` : ''}
+
+                ${item.parkingStatus === 'PICKUP_REQUESTED' ? `
+                  <span class="text-center py-2 px-3 rounded-xl text-xs font-bold bg-amber-100 text-amber-900">
+                    Menunggu Keluar di Pos
+                  </span>
+                ` : ''}
+
+                ${item.parkingStatus === 'EXITED' ? `
+                  <span class="text-center py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">
+                    Kendaraan Sudah Keluar
+                  </span>
+                ` : ''}
+              </div>
+            </div>
+            ${exitNotif}
+          `;
+        }
+
+        return `
+          <div class="border border-slate-200 rounded-2xl p-4 hover:border-ukdw-blue/40 transition bg-white">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-xs font-extrabold text-ukdw-navy">${item.id}</span>
+                  <span class="text-xs font-bold text-slate-800">&bull; ${item.plat} (${item.jenis})</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-0.5">${item.merk} &bull; Pemohon: <strong>${item.karyawanName}</strong></p>
+                <p class="text-[11px] text-slate-500 mt-0.5">Jadwal: ${item.tanggal} ${item.jam} &bull; ${item.area} &bull; ${item.stnk}</p>
+              </div>
+              ${getStatusBadgeHTML(item)}
+            </div>
+            ${actionBlock}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSecuritySection() {
+      // Update badge pos
+      if (appState.session.role === 'security') {
+        document.getElementById('s-pos-badge').textContent = appState.session.name;
+      }
+
+      // Hitung 5 statistik rekapitulasi
+      const total = appState.submissions.length;
+      const approved = appState.submissions.filter(s => s.approvalStatus === 'APPROVED').length;
+      const rejected = appState.submissions.filter(s => s.approvalStatus === 'REJECTED').length;
+      const parked = appState.submissions.filter(s => s.parkingStatus === 'PARKED' || s.parkingStatus === 'PICKUP_REQUESTED').length;
+      const exited = appState.submissions.filter(s => s.parkingStatus === 'EXITED').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-approved').textContent = approved;
+      document.getElementById('stat-rejected').textContent = rejected;
+      document.getElementById('stat-parked').textContent = parked;
+      document.getElementById('stat-exited').textContent = exited;
+
+      // Update visual palang parkir
+      const armEl = document.getElementById('visual-gate-arm');
+      const pillEl = document.getElementById('gate-status-pill');
+      const lastActionEl = document.getElementById('gate-last-action');
+      lastActionEl.textContent = appState.gate.lastAction;
+
+      if (appState.gate.isOpen) {
+        armEl.classList.add('gate-open');
+        armEl.classList.remove('bg-rose-500');
+        armEl.classList.add('bg-emerald-400');
+        pillEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+        pillEl.textContent = 'Palang Terbuka';
+      } else {
+        armEl.classList.remove('gate-open');
+        armEl.classList.remove('bg-emerald-400');
+        armEl.classList.add('bg-rose-500');
+        pillEl.className = 'text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700';
+        pillEl.textContent = 'Palang Tertutup (Standby)';
+      }
+
+      // Render antrean operasional Security (hanya yang lolos validasi sistem)
+      const queueEl = document.getElementById('security-queue-list');
+      const validItems = appState.submissions.filter(s => s.validationStatus === 'VALID');
+
+      if (validItems.length === 0) {
+        queueEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Tidak ada permohonan yang lolos validasi sistem.</p>`;
+      } else {
+        queueEl.innerHTML = validItems.map(item => {
+          let controls = '';
+
+          if (item.approvalStatus === 'PENDING') {
+            controls = `
+              <div class="mt-3 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+                <input id="reject-reason-${item.id}" type="text" placeholder="Alasan penolakan (jika ditolak)..."
+                  class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-400" />
+                <div class="flex items-center gap-2">
+                  <button onclick="securityRejectSubmission('${item.id}')"
+                    class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+                    Tolak
+                  </button>
+                  <button onclick="securityApproveSubmission('${item.id}')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs transition">
+                    Setujui Izin
+                  </button>
+                </div>
+              </div>
+            `;
+          } else if (item.approvalStatus === 'APPROVED') {
+            if (item.parkingStatus === 'NOT_ENTERED') {
+              controls = `
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-slate-500">Status Akses Sistem: <strong>${item.accessActive ? 'Aktif' : 'Siap Masuk'}</strong></span>
+                  <button onclick="securityRecordEntry('${item.id}')"
+                    class="px-4 py-2 rounded-xl text-xs font-bold bg-ukdw-navy hover:bg-ukdw-blue text-white transition flex items-center gap-1.5">
+                    <i data-lucide="arrow-down-right" class="w-3.5 h-3.5 text-ukdw-amber"></i>
+                    <span>Catat Masuk & Buka Palang</span>
+                  </button>
+                </div>
+              `;
+            } else if (item.parkingStatus === 'PARKED' || item.parkingStatus === 'PICKUP_REQUESTED') {
+              controls = `
+                <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs ${item.parkingStatus === 'PICKUP_REQUESTED' ? 'text-amber-800 font-bold' : 'text-slate-600'}">
+                    ${item.parkingStatus === 'PICKUP_REQUESTED' ? 'Karyawan mengajukan pengambilan kendaraan!' : `Masuk pukul ${item.entryTime}`}
+                  </span>
+                  <button onclick="securityCompleteExit('${item.id}')"
+                    class="px-4 py-2 rounded-xl text-xs font-extrabold bg-ukdw-amber hover:bg-amber-500 text-ukdw-navy transition flex items-center gap-1.5">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                    <span>Verifikasi, Catat Keluar & Buka Palang</span>
+                  </button>
+                </div>
+              `;
+            } else if (item.parkingStatus === 'EXITED') {
+              controls = `
+                <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-slate-500 flex flex-wrap justify-between gap-2">
+                  <span>Tercatat Masuk: <strong>${item.entryTime}</strong></span>
+                  <span>Tercatat Keluar: <strong class="text-ukdw-navy">${item.exitTime}</strong> &bull; Notifikasi terkirim</span>
+                </div>
+              `;
+            }
+          } else if (item.approvalStatus === 'REJECTED') {
+            controls = `
+              <div class="mt-3 pt-3 border-t border-slate-100 text-xs text-rose-700">
+                Ditolak: <strong>${item.rejectionReason}</strong>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="border border-slate-200 rounded-2xl p-4 bg-white">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-extrabold text-ukdw-navy">${item.id}</span>
+                    <span class="text-xs font-bold text-slate-900">&bull; ${item.plat}</span>
+                    <span class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">Lolos Validasi Sistem</span>
+                  </div>
+                  <p class="text-xs text-slate-700 mt-1"><strong>${item.karyawanName}</strong> &bull; ${item.jenis} (${item.merk})</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Area: ${item.area} &bull; Dokumen: ${item.stnk}</p>
+                </div>
+                ${getStatusBadgeHTML(item)}
+              </div>
+              ${controls}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render tabel rekapitulasi
+      const tbody = document.getElementById('rekap-table-body');
+      tbody.innerHTML = appState.submissions.map(item => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3 px-3 font-bold text-ukdw-navy whitespace-nowrap">${item.id}</td>
+          <td class="py-3 px-3 text-slate-800">${item.karyawanName}</td>
+          <td class="py-3 px-3 text-slate-700">
+            <span class="font-bold text-slate-900">${item.plat}</span>
+            <span class="block text-xs text-slate-500">${item.jenis} &bull; ${item.merk}</span>
+          </td>
+          <td class="py-3 px-3 text-slate-600 text-xs">
+            ${item.area}
+            <span class="block text-slate-400">${item.tanggal} ${item.jam}</span>
+          </td>
+          <td class="py-3 px-3 whitespace-nowrap">${getStatusBadgeHTML(item)}</td>
+          <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">
+            Masuk: <strong>${item.entryTime}</strong><br/>
+            Keluar: <strong>${item.exitTime}</strong>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function renderSystemLogs() {
+      const logsEl = document.getElementById('system-logs-list');
+      if (appState.logs.length === 0) {
+        logsEl.innerHTML = `<p class="text-sm text-slate-500 text-center py-6">Belum ada log sistem tercatat.</p>`;
+        return;
+      }
+
+      logsEl.innerHTML = appState.logs.map(log => `
+        <div class="border border-slate-200 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/50">
+          <div class="space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-xs font-extrabold text-ukdw-navy">${log.code}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-ukdw-light text-ukdw-blue">${log.actor}</span>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-700">${log.status}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-700">${log.detail}</p>
+          </div>
+          <span class="text-xs font-semibold text-slate-400 shrink-0">${log.time}</span>
+        </div>
+      `).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const todayInput = document.getElementById('inp-tanggal');
+      if (todayInput && !todayInput.value) {
+        todayInput.value = new Date().toISOString().split('T')[0];
+      }
+      switchLoginTab('karyawan');
+      renderAll();
+    });
+  </script>
+</body>
+</html>
